@@ -6,6 +6,5 @@ python-pptx==1.0.2
 beautifulsoup4==4.12.3
 requests==2.32.3
 gTTS==2.5.3
-huggingface_hub==0.24.6
-pyaudioop>=0.4.13
+huggingface_hub>=0.31.0,<1.0
 

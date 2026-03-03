@@ -8,11 +8,16 @@ EMBED_MODEL = SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")
 def retrieve(username: str, notebook_id: str, query: str, k=6):
     col = get_collection(username, notebook_id)
 
+    current_count = col.count()
+    if current_count <= 0:
+        return []
+    n_results = min(k, current_count)
+
     qemb = EMBED_MODEL.encode([query], normalize_embeddings=True).tolist()
 
     res = col.query(
         query_embeddings=qemb,
-        n_results=k,
+        n_results=n_results,
         include=["documents", "metadatas", "distances"],
     )
 

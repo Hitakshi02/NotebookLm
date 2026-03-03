@@ -1,3 +1,5 @@
+#"use client"
+
 import os
 
 # Disable Chroma telemetry noise

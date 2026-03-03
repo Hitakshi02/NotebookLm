@@ -10,9 +10,11 @@ def chroma_client(username, notebook_id):
         "chroma"
     )
 
-    return chromadb.Client(
-        chromadb.config.Settings(
-            persist_directory=persist_dir,
+    os.makedirs(persist_dir, exist_ok=True)
+
+    return chromadb.PersistentClient(
+        path=persist_dir,
+        settings=chromadb.config.Settings(
             anonymized_telemetry=False
         )
     )

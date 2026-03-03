@@ -91,7 +91,12 @@ def on_ingest_files(username: str, notebook_id: str, files):
     _require_notebook(notebook_id)
     if not files:
         raise gr.Error("Upload at least one file.")
-    added = ingest_files_backend(username, notebook_id, files)
+    try:
+        added = ingest_files_backend(username, notebook_id, files)
+    except Exception as e:
+        raise gr.Error(f"File ingest failed: {e}")
+    if added == 0:
+        raise gr.Error("No chunks were indexed. Use supported files (PDF/PPTX/TXT) with extractable text.")
     return f"Ingested files. Added {added} chunks."
 
 
@@ -100,7 +105,12 @@ def on_ingest_url(username: str, notebook_id: str, url: str):
     url = (url or "").strip()
     if not url:
         raise gr.Error("Enter a URL.")
-    added = ingest_url_backend(username, notebook_id, url)
+    try:
+        added = ingest_url_backend(username, notebook_id, url)
+    except Exception as e:
+        raise gr.Error(f"URL ingest failed: {e}")
+    if added == 0:
+        raise gr.Error("No chunks were indexed from the URL.")
     return f"Ingested URL. Added {added} chunks."
 
 

@@ -8,7 +8,6 @@ sdk_version: "4.44.1"
 app_file: app.py
 pinned: false
 hf_oauth: true
-
 ---
 
 # NotebookLM Clone (HF OAuth + Chroma + RAG)
@@ -40,11 +39,9 @@ This project is a simplified clone of Google NotebookLM. Users can create multip
 
 1. Create venv + install dependencies:
    - pip install -r requirements.txt
-   - **If using Python 3.13 or newer**, audio handling requires the `pyaudioop` package (already included above). If you encounter a `ModuleNotFoundError` for `pyaudioop` or `audioop`, install it manually:
-     ```bash
-     pip install pyaudioop
-     ```
-  - **Recommend Python 3.12**: due to the removal of `audioop` in 3.13+, the project is most stable on 3.12.x. You can enforce this version for Hugging Face Spaces by adding a `runtime.txt` file (already included) or by using a 3.12 base image in containers.
+
+- **Use Python 3.12**: this project is pinned to 3.12.x for compatibility. The repo includes `runtime.txt` for Hugging Face Spaces and a Python 3.12 `Dockerfile` for containers.
+
 2. Run:
    - python app.py
      Note: HF OAuth is best tested in a Space.
@@ -64,7 +61,7 @@ EXPOSE 7860
 CMD ["python", "app.py"]
 ```
 
-For a Space, the `runtime.txt` file pins the Python version to 3.12.18.  Make sure to commit both `requirements.txt` and `runtime.txt` so the build uses the correct interpreter.
+For a Space, the `runtime.txt` file pins the Python version to 3.12.18. Make sure to commit both `requirements.txt` and `runtime.txt` so the build uses the correct interpreter.
 
 Deployment examples:
 
@@ -77,4 +74,3 @@ docker run -p 7860:7860 notebooklm
 hf repo create <your-space> --type=space
 git push hf main
 ```
-

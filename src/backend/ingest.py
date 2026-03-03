@@ -11,6 +11,15 @@ from src.utils.text import safe_name
 
 EMBED_MODEL = SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")
 
+
+def _file_path_from_gradio_obj(file_obj):
+    if isinstance(file_obj, str):
+        return file_obj
+    path = getattr(file_obj, "name", None)
+    if isinstance(path, str):
+        return path
+    return None
+
 def simple_chunk(text: str, max_chars=2200, overlap=250):
     text = "\n".join([ln.strip() for ln in (text or "").splitlines() if ln.strip()]).strip()
     if not text:
@@ -65,16 +74,20 @@ def extract_url(url: str):
 def upsert_extracted(username: str, notebook_id: str, source_title: str, source_id: str, extracted_items: list[dict]) -> int:
     col = get_collection(username, notebook_id)
     ids, docs, metas = [], [], []
-    for item in extracted_items:
+    chunk_counter = 0
+    for item_idx, item in enumerate(extracted_items):
         for j, ch in enumerate(simple_chunk(item["text"])):
-            ids.append(f"{source_id}::chunk{j}")
+            ids.append(f"{source_id}::item{item_idx}::chunk{j}::{chunk_counter}")
             docs.append(ch)
-            metas.append({
+            meta = {
                 "source_title": source_title,
                 "source_id": source_id,
                 "page": item.get("page"),
                 "slide": item.get("slide"),
-            })
+            }
+            meta = {k: v for k, v in meta.items() if v is not None}
+            metas.append(meta)
+            chunk_counter += 1
     if not docs:
         return 0
     embs = EMBED_MODEL.encode(docs, normalize_embeddings=True).tolist()
@@ -88,8 +101,11 @@ def ingest_files(username: str, notebook_id: str, files) -> int:
     added = 0
 
     for f in (files or []):
-        fp = getattr(f, "name", None)
+        fp = _file_path_from_gradio_obj(f)
         if not fp:
+            continue
+
+        if not os.path.exists(fp):
             continue
 
         dest = os.path.join(raw_dir, os.path.basename(fp))
